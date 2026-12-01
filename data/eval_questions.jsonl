@@ -1,0 +1,14 @@
+{"q":"How many days of annual leave do employees get?","expect":["30"],"doc":"leave_en"}
+{"q":"Can I carry over unused leave?","expect":["10","31 March"],"doc":"leave_en"}
+{"q":"What approval is needed for a AED 30,000 purchase?","expect":["three","department head"],"doc":"procurement_en"}
+{"q":"Who must sign off contracts above AED 500,000?","expect":["CFO"],"doc":"procurement_en"}
+{"q":"Can I send restricted data to a public AI chatbot?","expect":["never","agreement"],"doc":"data_handling_en"}
+{"q":"How fast must a suspected restricted data leak be reported?","expect":["4"],"doc":"data_handling_en"}
+{"q":"How many days can I work remotely from outside the UAE?","expect":["14"],"doc":"remote_work_en"}
+{"q":"What is the hotel limit per night in the GCC?","expect":["900"],"doc":"travel_en"}
+{"q":"What is the deadline to submit expense claims?","expect":["30"],"doc":"travel_en"}
+{"q":"كم يوما من الإجازة السنوية يحصل عليها الموظف؟","expect":["30"],"doc":"leave_ar"}
+{"q":"ما هو الحد الأقصى لليالي الفندق في دول الخليج؟","expect":["900"],"doc":"travel_ar"}
+{"q":"خلال كم ساعة يجب الإبلاغ عن حادث من الدرجة الأولى؟","expect":["4"],"doc":"incident_ar"}
+{"q":"كم يوما يمكن العمل عن بعد من خارج الإمارات؟","expect":["14"],"doc":"remote_work_ar"}
+{"q":"من يوافق على المشتريات التي تزيد على 50,000 درهم؟","expect":["لجنة"],"doc":"procurement_ar"}

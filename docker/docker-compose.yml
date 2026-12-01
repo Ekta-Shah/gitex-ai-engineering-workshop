@@ -1,0 +1,45 @@
+# Default (laptop, no GPU):  docker compose -f docker/docker-compose.yml up --build
+#   -> app + gateway + two mock model servers (stable v1, canary v2)
+# Real GPU box:              add  --profile gpu  and set VLLM_MODEL and point LLM_BASE_URL at http://vllm:8000/v1  (vLLM replaces the mocks)
+services:
+  app:
+    build: {context: .., dockerfile: docker/Dockerfile}
+    ports: ["9000:9000"]
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://gateway:8000/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-EMPTY}
+      LLM_MODEL: ${LLM_MODEL:-mock-7b}
+      FALLBACK_BASE_URL: ${FALLBACK_BASE_URL:-}
+      FALLBACK_API_KEY: ${FALLBACK_API_KEY:-EMPTY}
+    depends_on: {gateway: {condition: service_started}}
+    restart: unless-stopped
+
+  gateway:
+    build: {context: .., dockerfile: docker/Dockerfile}
+    command: ["uvicorn", "gateway.gateway:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      BACKENDS: ${BACKENDS:-stable=http://llm-stable:8000,canary=http://llm-canary:8000}
+    ports: ["8000:8000"]
+    healthcheck: {disable: true}
+
+  llm-stable:
+    build: {context: .., dockerfile: docker/Dockerfile}
+    command: ["uvicorn", "infra.mock_llm:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: {MOCK_VERSION: v1}
+    healthcheck: {disable: true}
+
+  llm-canary:
+    build: {context: .., dockerfile: docker/Dockerfile}
+    command: ["uvicorn", "infra.mock_llm:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: {MOCK_VERSION: v2}
+    healthcheck: {disable: true}
+
+  vllm:
+    profiles: ["gpu"]
+    image: vllm/vllm-openai:latest   # pin a version tag for the event
+    command: ["--model", "${VLLM_MODEL:-Qwen/Qwen2.5-7B-Instruct-AWQ}", "--max-model-len", "4096", "--gpu-memory-utilization", "0.90"]
+    ports: ["8100:8000"]
+    volumes: ["hf-cache:/root/.cache/huggingface"]
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]}}}
+
+volumes: {hf-cache: {}}
