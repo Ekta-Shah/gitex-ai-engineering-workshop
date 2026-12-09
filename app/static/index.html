@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knowledge Assistant</title>
+<style>
+:root{--bg:#0b1020;--card:#161f42;--ink:#eef2ff;--mute:#8b97c0;--teal:#2dd4bf;--amber:#fbbf24;--line:#26315c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;padding:20px;max-width:760px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;margin:14px 0}input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--teal);color:#05211d;font:600 15px inherit}
+.chip{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:14px;padding:8px 12px}
+#ans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:90px;white-space:pre-wrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:13px}.tag{border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--mute)}
+.tag b{color:var(--teal)}.src{color:var(--amber)}
+</style></head><body>
+<h1>Knowledge Assistant</h1><div class="sub" id="be">Al Noor Holdings policies · English and Arabic</div>
+<div class="row"><input id="q" placeholder="Ask a policy question..." autofocus><button id="go">Ask</button></div>
+<div class="row" style="margin-top:0;flex-wrap:wrap">
+ <button class="chip">How many days of annual leave do employees get?</button>
+ <button class="chip">What approval is needed for a AED 30,000 purchase?</button>
+ <button class="chip">كم يوما من الإجازة السنوية يحصل عليها الموظف؟</button>
+</div>
+<div id="ans" dir="auto"></div><div class="meta" id="meta"></div>
+<script>
+const $=s=>document.querySelector(s);
+async function ask(q){
+  const a=$('#ans'),m=$('#meta');a.textContent='';m.innerHTML='';const t0=performance.now();let first=null;
+  const r=await fetch('ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,stream:true})});
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    const parts=buf.split('\n\n');buf=parts.pop();
+    for(const p of parts){const ev=(p.match(/^event: (.*)$/m)||[])[1];const d=(p.match(/^data: (.*)$/m)||[])[1];if(!d)continue;const j=JSON.parse(d);
+      if(ev==='done'){const s=await (await fetch('stats')).json();
+        m.innerHTML=`<span class="tag">first token <b>${Math.round(first??0)} ms</b></span><span class="tag">total <b>${Math.round(performance.now()-t0)} ms</b></span>`+
+          j.sources.map(x=>`<span class="tag src">${x.id}</span>`).join('')+`<span class="tag">fallbacks <b>${s.fallbacks}</b></span><span class="tag">${s.model}</span>`}
+      else if(j.error){a.textContent='Service unavailable ('+j.error+')'}
+      else{if(first===null)first=performance.now()-t0;a.textContent+=j.t}}}
+}
+$('#go').onclick=()=>$('#q').value&&ask($('#q').value);
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;ask(b.textContent)});
+if(location.hash.startsWith('#q='))ask(decodeURIComponent(location.hash.slice(3)));
+</script></body></html>

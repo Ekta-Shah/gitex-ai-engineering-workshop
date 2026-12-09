@@ -5,7 +5,8 @@ from typing import List, Optional
 
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+import os
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from . import config, llm
@@ -51,6 +52,11 @@ async def generate(messages, max_tokens, rid):
                 stats["errors"] += 1
                 raise
             stats["fallbacks"] += 1
+
+
+@app.get("/", include_in_schema=False)
+async def ui():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "static", "index.html"))
 
 
 @app.get("/health")

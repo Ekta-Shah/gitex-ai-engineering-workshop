@@ -23,7 +23,7 @@ make bench           # terminal 3
 or `make up` for the full containerised stack (app, gateway, stable + canary mock models).
 
 ## Run with an API key (no GPU)
-Open `notebooks/lab_api_colab.ipynb` in Colab, pick a provider, paste a key.
+Open `notebooks/lab_api_colab.ipynb` in Colab, pick a provider, paste a key. Part B (optional, T4 runtime) serves a small model with vLLM, deploys the assistant on it with a chat UI (`app/static`), and shows batching, `/metrics`, tuning knobs and GPU-failure fallback.
 
 ## Run on a GPU (Colab/Kaggle T4, L4, ...)
 Open `notebooks/lab_colab.ipynb`. Or: `bash infra/serve_vllm.sh` then `make app`.
